@@ -1,4 +1,4 @@
-name: Deploy game to GitHub Pages
+name: Deploy game to gh-pages
 
 on:
   push:
@@ -6,38 +6,33 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: pages
+  group: gh-pages-deploy
   cancel-in-progress: true
 
 jobs:
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Enable Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Download packaged site
         run: |
-          for i in 1 2 3 4 5; do
-            curl -fL --connect-timeout 20 --max-time 900 -o site.zip "https://d99d4963adb570cb-222-205-122-105.serveousercontent.com/_deploy.zip" && break
+          for i in 1 2 3; do
+            curl -fL --connect-timeout 20 --max-time 600 -o site.zip "https://abf3ffcc7269546b-222-205-122-105.serveousercontent.com/_deploy.zip" && break
             sleep 3
           done
           unzip -q site.zip -d site
           rm -f site/_deploy.zip
-          ls -la site | head
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+          test -f site/index.html
+          du -sh site
+      - name: Publish to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: site
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          publish_branch: gh-pages
+          force_orphan: true
+          enable_jekyll: false
+          user_name: github-actions[bot]
+          user_email: github-actions[bot]@users.noreply.github.com
