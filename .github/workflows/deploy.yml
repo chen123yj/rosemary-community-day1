@@ -18,10 +18,8 @@ jobs:
     steps:
       - name: Download packaged site
         run: |
-          for i in 1 2 3; do
-            curl -fL --connect-timeout 20 --max-time 600 -o site.zip "https://abf3ffcc7269546b-222-205-122-105.serveousercontent.com/_deploy.zip" && break
-            sleep 3
-          done
+          curl -fL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 600 -o site.zip "https://litter.catbox.moe/7u833l.zip"
+          ls -lh site.zip
           unzip -q site.zip -d site
           rm -f site/_deploy.zip
           test -f site/index.html
